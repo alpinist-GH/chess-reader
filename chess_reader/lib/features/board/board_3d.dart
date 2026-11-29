@@ -13,7 +13,9 @@ import 'chess_scene_board.dart';
 /// Platforms whose runner turns Flutter GPU on and has been tried with the 3D
 /// board.
 bool get board3dSupported =>
-    !kIsWeb && defaultTargetPlatform == TargetPlatform.macOS;
+    !kIsWeb &&
+    (defaultTargetPlatform == TargetPlatform.macOS ||
+        defaultTargetPlatform == TargetPlatform.iOS);
 
 /// The direct-download DMG cannot sell Pro, so 3D is free there.
 const kBoard3dFree = kIsDevIdDistribution;

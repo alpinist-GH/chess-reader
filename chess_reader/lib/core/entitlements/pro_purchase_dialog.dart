@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../features/board/board_3d.dart' show board3dSupported;
 import 'pro_entitlement.dart';
 import 'pro_trial.dart';
 import 'purchase_service.dart';
@@ -76,9 +77,10 @@ class _ProFeatureIntroDialog extends StatelessWidget {
           children: [
             Text(featureDescription),
             const SizedBox(height: 12),
-            const Text(
-              'Part of the Pro upgrade, alongside Chessnut board sync, '
-              'Play vs Computer, and Guess the Move training — sharing a pool '
+            Text(
+              'Part of the Pro upgrade: Chessnut board sync, Play vs '
+              'Computer, Guess the Move training'
+              '${board3dSupported ? ' and the 3D board' : ''}, sharing a pool '
               'of $kProTrialCredits free sessions before a one-time Pro '
               'Unlock.',
             ),
@@ -164,9 +166,10 @@ class _ProPurchaseDialogState extends ConsumerState<_ProPurchaseDialog> {
                       'purchase Pro — this direct-download build can\'t '
                       'process purchases itself.'
                   : "You've used all $kProTrialCredits free Pro sessions. "
-                      'Unlock Pro to keep syncing a Chessnut board and '
-                      'playing vs computer, on this device and any other '
-                      'you sign in on.',
+                      'Unlock Pro to keep syncing a Chessnut board, '
+                      'playing vs computer'
+                      '${board3dSupported ? ' and using the 3D board' : ''}, '
+                      'on this device and any other you sign in on.',
             ),
             if (!kIsDevIdDistribution) ...[
               const SizedBox(height: 16),

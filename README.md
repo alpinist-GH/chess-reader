@@ -44,10 +44,11 @@ high-resolution PDFs. Diagram recognition runs fully on-device.
   the main line. **Copy PGN** includes the starting position and all variations.
   **Go to start** and **Clear analysis** let you return to the diagram or start
   over.
-- **3D board** *(macOS)* — switch the side board between 2D and 3D. Move pieces
-  by tapping or dragging, turn the view with the move view button, zoom with the
-  scroll wheel, and open a large board view. A Pro feature, free in the
-  direct-download DMG.
+- **3D board** *(macOS, iPhone, iPad)* — switch the side board between 2D and 3D with the
+  **2D | 3D** control under it. Move pieces by tapping or dragging, turn the view
+  with the move view button, zoom with the scroll wheel, and open a large board
+  view (**Esc** closes it). A Pro feature, free in the direct-download DMG; not
+  yet available on Android or Windows.
 - **New game while reading** — start a separate analysis without closing the
   book. Your earlier games and diagram analyses stay saved locally.
 - **Two reading views for PDF** — the original printed pages, or a reflowed HTML
@@ -89,7 +90,13 @@ The vision model is a ~150k‑parameter CNN classifying each of the 64 squares
 
 ## Building
 
-Requires the [Flutter SDK](https://docs.flutter.dev/get-started/install).
+Requires the [Flutter SDK](https://docs.flutter.dev/get-started/install),
+3.47.1 or later.
+
+**iOS and macOS:** since late November 2026, a fresh `pod install` can fail
+because `download.onnxruntime.ai`, which hosts the ONNX Runtime 1.24.2 pods, is
+no longer serving them. A machine without a cached copy needs another verified
+source for `onnxruntime-c` and `onnxruntime-objc`.
 
 ```bash
 cd chess_reader

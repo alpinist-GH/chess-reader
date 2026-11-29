@@ -6,6 +6,8 @@ follows [Keep a Changelog](https://keepachangelog.com/) and
 
 ## [Unreleased]
 
+## [2.2.1] build 40
+
 ### Changed
 - The **Moves** list now reads like a standard PGN game: the main line in bold,
   variations indented below the move they replace, and `A:`, `B:` labels when a
@@ -15,9 +17,10 @@ follows [Keep a Changelog](https://keepachangelog.com/) and
 
 ### Added
 - **Show move arrows** setting to turn off the analysis arrows on the board.
-- **3D board** on macOS, switched with **2D | 3D** under the board: tap or drag
+- **3D board** on macOS, iPhone and iPad, switched with **2D | 3D** under the board: tap or drag
   to move, choose promotion pieces, turn and zoom the view, and open a large
-  board view. It is a Pro feature, free in the direct-download DMG.
+  board view. It is a Pro feature, free in the direct-download DMG. It is not
+  yet available on Android or Windows.
 
 ## [2.2.1]
 

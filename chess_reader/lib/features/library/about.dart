@@ -3,8 +3,10 @@ import 'package:flutter/foundation.dart'
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../board/board_3d.dart' show board3dSupported;
+
 /// App version shown in the About box. Keep in sync with pubspec `version`.
-const String kAppVersion = '2.2.0';
+const String kAppVersion = '2.2.1';
 
 /// Where users can obtain the corresponding source code. Bundling Stockfish
 /// (GPL v3) obliges us to offer its source; we link both upstream Stockfish
@@ -51,7 +53,7 @@ void showAppAboutDialog(BuildContext context) {
         'Made by Vu-Hung Quan\nLicensed under the GNU GPL v3.0',
     children: [
       const SizedBox(height: 12),
-      const Text(
+      Text(
         'An offline interactive chess book reader.\n\n'
         '• Opens PDF and EPUB chess books.\n'
         '• Click any move in the text to follow it on the board.\n'
@@ -81,7 +83,9 @@ void showAppAboutDialog(BuildContext context) {
         'with LED-guided manual placement (Evo, Air and Go are experimental '
         'until confirmed on hardware).\n'
         '• Playing against the computer.\n'
-        '• Guess the Move training.\n\n'
+        '• Guess the Move training.\n'
+        '${board3dSupported ? '• A 3D board you can turn and play on.\n' : ''}'
+        '\n'
         'Recent fixes:\n'
         '• Saved lines stay connected and on the current line after undo and '
         '"Back to book", and printed lines survive transpositions.\n'

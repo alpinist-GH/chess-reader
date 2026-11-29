@@ -6,6 +6,7 @@ import '../../core/entitlements/pro_purchase_dialog.dart';
 import '../../core/entitlements/pro_trial.dart';
 import '../../core/entitlements/purchase_service.dart';
 import '../../core/settings/app_settings.dart';
+import '../board/board_3d.dart' show board3dSupported;
 import '../chessnut/presentation/chessnut_settings_section.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -163,11 +164,12 @@ class _ProStatusSection extends ConsumerWidget {
       children: [
         const _SectionHeader('Pro'),
         if (purchased)
-          const ListTile(
-            leading: Icon(Icons.verified, color: Colors.green),
-            title: Text('Pro unlocked'),
+          ListTile(
+            leading: const Icon(Icons.verified, color: Colors.green),
+            title: const Text('Pro unlocked'),
             subtitle: Text(
-              'Chessnut board sync, Play vs Computer, and Guess the Move are '
+              'Chessnut board sync, Play vs Computer, Guess the Move'
+              '${board3dSupported ? ' and the 3D board' : ''} are '
               'unlocked on this device and any other you sign in on.',
             ),
           )
@@ -179,9 +181,9 @@ class _ProStatusSection extends ConsumerWidget {
                   ? '$remaining of $kProTrialCredits free sessions left'
                   : 'Free sessions used up',
             ),
-            subtitle: const Text(
-              'Chessnut board sync, Play vs Computer, and Guess the Move '
-              'training.',
+            subtitle: Text(
+              'Chessnut board sync, Play vs Computer, Guess the Move '
+              'training${board3dSupported ? ' and the 3D board' : ''}.',
             ),
             trailing: FilledButton(
               onPressed: () => showProPurchaseDialog(context, ref),
