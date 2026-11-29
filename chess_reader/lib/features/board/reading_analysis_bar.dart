@@ -39,7 +39,7 @@ class ReadingAnalysisPanel extends ConsumerStatefulWidget {
       _ReadingAnalysisPanelState();
 }
 
-enum _MoveAction { promote, delete }
+enum _MoveAction { promote, deleteVariation, delete }
 
 enum _AnalysisAction { start, main, copy, clear }
 
@@ -96,6 +96,73 @@ class _ReadingAnalysisPanelState extends ConsumerState<ReadingAnalysisPanel> {
         false;
   }
 
+  /// Right-click, tap-and-hold, or a second tap on the highlighted move.
+  /// [variationStart] is the first move of the variation holding [id], or null
+  /// for a main-line move.
+  Future<void> _showMoveMenu(
+    BuildContext anchor,
+    ReadingAnalysisState tree,
+    int id, {
+    required int? variationStart,
+  }) async {
+    final box = anchor.findRenderObject()! as RenderBox;
+    final overlay = Overlay.of(anchor).context.findRenderObject()! as RenderBox;
+    final hasContinuation = tree.children(id).isNotEmpty;
+    final action = await showMenu<_MoveAction>(
+      context: context,
+      position: RelativeRect.fromRect(
+        box.localToGlobal(Offset(0, box.size.height), ancestor: overlay) &
+            Size(box.size.width, 0),
+        Offset.zero & overlay.size,
+      ),
+      items: [
+        if (variationStart != null) ...const [
+          PopupMenuItem(
+            value: _MoveAction.promote,
+            child: Text('Promote to main line'),
+          ),
+          PopupMenuItem(
+            value: _MoveAction.deleteVariation,
+            child: Text('Delete variation'),
+          ),
+        ],
+        // On a variation's first move this would repeat "Delete variation".
+        if (id != variationStart)
+          PopupMenuItem(
+            value: _MoveAction.delete,
+            child: Text(hasContinuation ? 'Delete from here' : 'Delete move'),
+          ),
+      ],
+    );
+    // The tree may have changed while a menu or dialog was open.
+    bool stale() =>
+        !mounted ||
+        !identical(ref.read(readingAnalysisProvider).nodes, tree.nodes);
+    if (action == null || stale()) return;
+    final actions = ref.read(readingAnalysisProvider.notifier);
+    if (action == _MoveAction.promote) {
+      actions.promoteToMain(id);
+      _revealSelection();
+      return;
+    }
+    final variation = action == _MoveAction.deleteVariation;
+    final target = variation ? variationStart! : id;
+    final label = tree.nodes[target].label;
+    if (tree.children(target).isNotEmpty &&
+        !await _confirm(
+          variation ? 'Delete variation?' : 'Delete from here?',
+          variation
+              ? 'This removes the variation starting with $label.'
+              : 'This removes $label and every move played after it in this branch.',
+          'Delete',
+        )) {
+      return;
+    }
+    if (stale()) return;
+    actions.deleteMove(target);
+    _revealSelection();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -126,150 +193,108 @@ class _ReadingAnalysisPanelState extends ConsumerState<ReadingAnalysisPanel> {
         location == 'Diagram / position' ||
         location.startsWith('Diagram:');
     final startingSide = Setup.parseFen(tree.nodes[root].fen).turn;
-    final mainLine = <int>{root};
-    var main = root;
-    while (children.containsKey(main)) {
-      main = children[main]!.first;
-      mainLine.add(main);
-    }
+    final theme = Theme.of(context);
 
-    Widget move(int id, {required bool first, required bool rootMove}) {
+    Widget move(int id, {required bool first, required int? variationStart}) {
       final node = tree.nodes[id];
-      final notation = RegExp(r'^(\d+\.{1,3})(.+)$').firstMatch(node.label);
-      final label = notation == null
+      // As in printed games, Black's move number appears only where a line
+      // starts or resumes.
+      final black = RegExp(r'^\d+\.\.\.').firstMatch(node.label);
+      final label = black == null || first
           ? node.label
-          : first || notation[1]!.endsWith('.') && !notation[1]!.endsWith('...')
-          ? '${notation[1]} ${notation[2]}'
-          : notation[2]!;
-      return Row(
-        key: id == cursor ? _selectedKey : null,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Flexible(
-            child: TextButton(
-              style: TextButton.styleFrom(
-                minimumSize: const Size(0, 40),
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                backgroundColor: id == cursor
-                    ? Theme.of(context).colorScheme.secondaryContainer
-                    : null,
-                foregroundColor: id == cursor
-                    ? Theme.of(context).colorScheme.onSecondaryContainer
-                    : null,
-              ),
-              onPressed: () => _selectMove(ref, id),
-              child: Text(label),
-            ),
-          ),
-          if (!rootMove)
-            PopupMenuButton<_MoveAction>(
-              tooltip: 'Options for ${node.label}',
-              iconSize: 17,
-              padding: EdgeInsets.zero,
-
-              itemBuilder: (_) => [
-                if (!mainLine.contains(id))
-                  const PopupMenuItem(
-                    value: _MoveAction.promote,
-                    child: Text('Promote to main line'),
-                  ),
-                PopupMenuItem(
-                  value: _MoveAction.delete,
-                  child: Text(
-                    children.containsKey(id)
-                        ? 'Delete move and continuation'
-                        : 'Delete move',
+          : node.label.substring(black.end);
+      final selected = id == cursor;
+      return Material(
+        key: selected ? _selectedKey : null,
+        color: selected
+            ? theme.colorScheme.secondaryContainer
+            : Colors.transparent,
+        borderRadius: BorderRadius.circular(4),
+        child: Builder(
+          builder: (anchor) {
+            void openMenu() =>
+                _showMoveMenu(anchor, tree, id, variationStart: variationStart);
+            return InkWell(
+              borderRadius: BorderRadius.circular(4),
+              onTap: selected ? openMenu : () => _selectMove(ref, id),
+              onLongPress: openMenu,
+              onSecondaryTap: openMenu,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 7),
+                child: Text(
+                  label,
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    fontWeight: variationStart == null ? FontWeight.bold : null,
+                    color: selected
+                        ? theme.colorScheme.onSecondaryContainer
+                        : variationStart == null
+                        ? theme.colorScheme.onSurface
+                        : theme.colorScheme.primary,
                   ),
                 ),
-              ],
-              onSelected: (action) async {
-                if (action == _MoveAction.promote) {
-                  actions.promoteToMain(id);
-                  _revealSelection();
-                  return;
-                }
-                if (children.containsKey(id) &&
-                    !await _confirm(
-                      'Delete move and continuation?',
-                      'This removes ${node.label} and every move played after it in this branch.',
-                      'Delete',
-                    )) {
-                  return;
-                }
-                if (mounted &&
-                    identical(
-                      ref.read(readingAnalysisProvider).nodes,
-                      tree.nodes,
-                    )) {
-                  actions.deleteMove(id);
-                  _revealSelection();
-                }
-              },
-            ),
-        ],
+              ),
+            );
+          },
+        ),
       );
     }
 
-    final rows = <Widget>[move(root, first: true, rootMove: true)];
-    void addLine(int id, int depth, {int? variation}) {
-      final run = <int>[];
-      var current = id;
-      while (true) {
-        run.add(current);
-        final next = children[current];
-        if (next == null || next.length != 1) break;
-        current = next.first;
-      }
-      rows.add(
-        Padding(
-          padding: EdgeInsets.only(left: depth.clamp(0, 5) * 12.0),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              border: depth == 0
-                  ? null
-                  : Border(
-                      left: BorderSide(
-                        color: Theme.of(context).colorScheme.outlineVariant,
-                      ),
-                    ),
-            ),
+    final rows = <Widget>[];
+    // Standard PGN order: a move, then the alternatives to it, then the line
+    // resumes. Alternatives indent one level under the line they leave.
+    void addLine(int start, int depth, {String? letter}) {
+      final variationStart = depth == 0 ? null : start;
+      var run = <int>[];
+      var prefix = letter;
+      void flush() {
+        if (run.isEmpty) return;
+        rows.add(
+          Padding(
+            padding: EdgeInsets.only(left: depth.clamp(0, 5) * 16.0),
             child: Wrap(
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                if (variation != null)
+                if (prefix != null)
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    padding: const EdgeInsets.only(right: 2),
                     child: Text(
-                      'V$variation',
-                      style: Theme.of(context).textTheme.labelMedium,
+                      '$prefix:',
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 for (var i = 0; i < run.length; i++)
-                  move(run[i], first: i == 0, rootMove: false),
+                  move(run[i], first: i == 0, variationStart: variationStart),
               ],
             ),
           ),
-        ),
-      );
-      final next = children[current];
-      if (next == null) return;
-      for (final alternative in next.skip(1)) {
-        addLine(
-          alternative,
-          depth + 1,
-          variation: tree.nodes[alternative].variation,
         );
+        run = [];
+        prefix = null;
       }
-      addLine(next.first, depth);
+
+      for (int? id = start; id != null; id = children[id]?.first) {
+        run.add(id);
+        final siblings = children[tree.nodes[id].parent]!;
+        if (siblings.first != id || siblings.length == 1) continue;
+        flush();
+        final alternatives = siblings.sublist(1);
+        for (var i = 0; i < alternatives.length; i++) {
+          addLine(
+            alternatives[i],
+            depth + 1,
+            letter: alternatives.length > 1
+                ? String.fromCharCode('A'.codeUnitAt(0) + i)
+                : null,
+          );
+        }
+      }
+      flush();
     }
 
     final firstMoves = children[root];
-    if (firstMoves != null) {
-      for (final alternative in firstMoves.skip(1)) {
-        addLine(alternative, 1, variation: tree.nodes[alternative].variation);
-      }
-      addLine(firstMoves.first, 0);
-    }
+    if (firstMoves != null) addLine(firstMoves.first, 0);
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(

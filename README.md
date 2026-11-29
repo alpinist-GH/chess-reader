@@ -35,12 +35,19 @@ high-resolution PDFs. Diagram recognition runs fully on-device.
   position; step through lines and explore your own variations, then snap back
   to the book.
 - **Analysis while reading** — open **Moves** beside the board to play and
-  browse a saved tree. Tap any move to jump to it. Numbered variations and
-  board arrows show the continuations from the current position.
-- **Copied diagram analysis** — choose White or Black to move, undo an entered
-  move, delete a branch, or promote a variation to the main line. **Copy PGN**
-  includes the starting position and all variations. **Go to start** and
-  **Clear analysis** let you return to the diagram or start over.
+  browse a saved tree, shown like a standard PGN game: the main line in bold,
+  variations indented below the move they replace. Tap any move to jump to it.
+  Board arrows show the continuations and can be turned off in Settings.
+- **Copied diagram analysis** — choose White or Black to move and undo an
+  entered move. Tap and hold a move (right-click on Mac), or tap the highlighted
+  move again, to delete it, delete its variation, or promote the variation to
+  the main line. **Copy PGN** includes the starting position and all variations.
+  **Go to start** and **Clear analysis** let you return to the diagram or start
+  over.
+- **3D board** *(macOS)* — switch the side board between 2D and 3D. Move pieces
+  by tapping or dragging, turn the view with the move view button, zoom with the
+  scroll wheel, and open a large board view. A Pro feature, free in the
+  direct-download DMG.
 - **New game while reading** — start a separate analysis without closing the
   book. Your earlier games and diagram analyses stay saved locally.
 - **Two reading views for PDF** — the original printed pages, or a reflowed HTML

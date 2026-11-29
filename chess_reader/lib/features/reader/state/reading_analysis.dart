@@ -14,29 +14,15 @@ import '../domain/move_resolver.dart';
 /// Nodes use parent IDs rather than FEN identity: transpositions in different
 /// branches remain separate, and the first child always retains the main line.
 class ReadingMove {
-  const ReadingMove(
-    this.parent,
-    this.fen,
-    this.label,
-    this.location,
-    this.uci, [
-    this.variation,
-  ]);
+  const ReadingMove(this.parent, this.fen, this.label, this.location, this.uci);
   final int? parent;
   final String fen;
   final String label;
   final String location;
   final String? uci;
-  final int? variation;
 
-  ReadingMove withParent(int? parent, {int? variation}) => ReadingMove(
-    parent,
-    fen,
-    label,
-    location,
-    uci,
-    variation ?? this.variation,
-  );
+  ReadingMove withParent(int? parent) =>
+      ReadingMove(parent, fen, label, location, uci);
 
   Map<String, dynamic> toJson() => {
     'parent': parent,
@@ -44,7 +30,6 @@ class ReadingMove {
     'label': label,
     'location': location,
     'uci': uci,
-    'variation': variation,
   };
 }
 
@@ -70,7 +55,6 @@ class ReadingAnalysisState {
 class ReadingAnalysis extends Notifier<ReadingAnalysisState> {
   String? _book;
   bool _navigating = false;
-  int _nextVariation = 1;
   final _enteredMoves = <int>[];
 
   bool get canUndoEntry =>
@@ -214,7 +198,6 @@ class ReadingAnalysis extends Notifier<ReadingAnalysisState> {
   void open(String? book) {
     _book = book;
     _enteredMoves.clear();
-    _nextVariation = 1;
     state = const ReadingAnalysisState();
     if (book == null) return;
     try {
@@ -247,26 +230,8 @@ class ReadingAnalysis extends Notifier<ReadingAnalysisState> {
             j['label'] as String,
             j['location'] as String,
             uci,
-            j['variation'] as int?,
           ),
         );
-      }
-      _nextVariation = data['nextVariation'] as int? ?? 1;
-      for (final node in nodes) {
-        final number = node.variation;
-        if (number != null && number >= _nextVariation) {
-          _nextVariation = number + 1;
-        }
-      }
-      final seenParents = <int>{};
-      for (var id = 0; id < nodes.length; id++) {
-        final node = nodes[id];
-        final parent = node.parent;
-        if (parent != null &&
-            !seenParents.add(parent) &&
-            node.variation == null) {
-          nodes[id] = node.withParent(parent, variation: _nextVariation++);
-        }
       }
       final cursor = data['cursor'] as int?;
       final main = data['main'] as int?;
@@ -495,10 +460,7 @@ class ReadingAnalysis extends Notifier<ReadingAnalysisState> {
       (n) => n.parent == parent && n.uci == uci,
     );
     if (existing >= 0) return existing;
-    final variation = nodes.any((node) => node.parent == parent)
-        ? _nextVariation++
-        : null;
-    nodes.add(ReadingMove(parent, fen, label, location, uci, variation));
+    nodes.add(ReadingMove(parent, fen, label, location, uci));
     return nodes.length - 1;
   }
 
@@ -541,20 +503,13 @@ class ReadingAnalysis extends Notifier<ReadingAnalysisState> {
   }
 
   void promoteToMain(int id) {
-    final nodes = [...state.nodes];
+    final nodes = state.nodes;
     final order = List<int>.generate(nodes.length, (index) => index);
     for (int? current = id; current != null;) {
       final parent = nodes[current].parent;
       if (parent == null) break;
       final first = state.children(parent).first;
       if (current != first) {
-        final formerMain = nodes[first];
-        if (formerMain.variation == null) {
-          nodes[first] = formerMain.withParent(
-            parent,
-            variation: _nextVariation++,
-          );
-        }
         order.remove(current);
         order.insert(order.indexOf(first), current);
       }
@@ -681,7 +636,6 @@ class ReadingAnalysis extends Notifier<ReadingAnalysisState> {
             'nodes': [for (final node in state.nodes) node.toJson()],
             'cursor': state.cursor,
             'main': state.main,
-            'nextVariation': _nextVariation,
           }),
         );
   }

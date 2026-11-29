@@ -6,6 +6,19 @@ follows [Keep a Changelog](https://keepachangelog.com/) and
 
 ## [Unreleased]
 
+### Changed
+- The **Moves** list now reads like a standard PGN game: the main line in bold,
+  variations indented below the move they replace, and `A:`, `B:` labels when a
+  move has several alternatives. The `⋮` buttons and `V1` numbers are gone.
+- Tap and hold a move (right-click on Mac), or tap the highlighted move again,
+  to delete it, delete its variation, or promote it to the main line.
+
+### Added
+- **Show move arrows** setting to turn off the analysis arrows on the board.
+- **3D board** on macOS, switched with **2D | 3D** under the board: tap or drag
+  to move, choose promotion pieces, turn and zoom the view, and open a large
+  board view. It is a Pro feature, free in the direct-download DMG.
+
 ## [2.2.1]
 
 ### Changed

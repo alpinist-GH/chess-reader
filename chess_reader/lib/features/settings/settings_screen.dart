@@ -98,6 +98,12 @@ class SettingsScreen extends ConsumerWidget {
               ],
             ),
           ),
+          SwitchListTile(
+            title: const Text('Show move arrows'),
+            subtitle: const Text('Arrows for the moves in your analysis'),
+            value: settings.showMoveArrows,
+            onChanged: notifier.setShowMoveArrows,
+          ),
           const Divider(),
           const _SectionHeader('Engine (Stockfish)'),
           ListTile(

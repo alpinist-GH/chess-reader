@@ -9,6 +9,7 @@ import 'package:chess_reader/features/reader/domain/move_resolver.dart';
 import 'package:chess_reader/features/reader/state/book_providers.dart';
 import 'package:chess_reader/features/reader/state/reading_analysis.dart';
 import 'package:dartchess/dartchess.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:chess_reader/features/board/board_panel.dart';
 import 'package:chessground/chessground.dart';
@@ -110,9 +111,9 @@ void main() {
     await tester.tap(find.text('Main line'));
     await tester.pump();
     expect(c.read(gameSessionProvider).fen, moves.first.positionAfter.fen);
-    await tester.ensureVisible(find.text('1... c5'));
+    await tester.ensureVisible(find.text('1...c5'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('1... c5'));
+    await tester.tap(find.text('1...c5'));
     await tester.pumpAndSettle();
     expect(c.read(gameSessionProvider).fen, variationFen);
     expect(c.read(activeLineProvider), isNull);
@@ -172,10 +173,9 @@ void main() {
     );
     await tester.tap(find.text('Moves'));
     await tester.pumpAndSettle();
-    expect(find.text('V1'), findsOneWidget);
-    await tester.ensureVisible(find.text('1. e4'));
+    await tester.ensureVisible(find.text('1.e4'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('1. e4'));
+    await tester.tap(find.text('1.e4'));
     await tester.pumpAndSettle();
     final arrows = tester
         .widget<Chessboard>(find.byType(Chessboard))
@@ -190,9 +190,9 @@ void main() {
       ]),
     );
     expect(arrows.map((arrow) => arrow.color).toSet(), hasLength(3));
-    await tester.ensureVisible(find.text('1... e5'));
+    await tester.ensureVisible(find.text('e5'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('1... e5'));
+    await tester.tap(find.text('e5'));
     await tester.pumpAndSettle();
     expect(c.read(gameSessionProvider).lastMove!.uci, 'e7e5');
     expect(
@@ -526,5 +526,129 @@ void main() {
     expect(find.byType(Chessboard), findsOneWidget);
     expect(tester.getSize(find.byType(Chessboard)).width, greaterThan(120));
     await tester.pumpWidget(const SizedBox());
+  });
+
+  Future<void> showMoves(WidgetTester tester) async {
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: c,
+        child: const MaterialApp(home: Scaffold(body: BoardPanel())),
+      ),
+    );
+    await tester.tap(find.text('Moves'));
+    await tester.pumpAndSettle();
+  }
+
+  /// 1.e4 e5 2.Nf3 with two alternatives to 1...e5.
+  void seedVariations() {
+    final session = c.read(gameSessionProvider.notifier);
+    final moves = line(['e4', 'e5', 'Nf3']);
+    c.read(activeLineProvider.notifier).select(moves, 0, 1);
+    session.playMove(Move.parse('c7c5')!);
+    session.playMove(Move.parse('g1f3')!);
+    c.read(activeLineProvider.notifier).select(moves, 0, 1);
+    session.playMove(Move.parse('e7e6')!);
+  }
+
+  testWidgets('variations follow the move they replace, lettered when several', (
+    tester,
+  ) async {
+    seedVariations();
+    await showMoves(tester);
+    final texts = tester
+        .widgetList<Text>(
+          find.descendant(
+            of: find.byType(SingleChildScrollView),
+            matching: find.byType(Text),
+          ),
+        )
+        .map((text) => text.data)
+        .toList();
+    expect(
+      texts,
+      containsAllInOrder([
+        '1.e4', 'e5', //
+        'A:', '1...c5', '2.Nf3', //
+        'B:', '1...e6', //
+        '2.Nf3',
+      ]),
+    );
+    FontWeight? weight(Finder finder) =>
+        tester.widget<Text>(finder).style!.fontWeight;
+    expect(weight(find.text('e5')), FontWeight.bold);
+    expect(weight(find.text('1...c5')), isNot(FontWeight.bold));
+    expect(find.byIcon(Icons.more_vert), findsOneWidget); // analysis menu only
+  });
+
+  testWidgets('a single variation has no letter', (tester) async {
+    c.read(activeLineProvider.notifier).select(line(['e4', 'e5']), 0, 1);
+    c.read(gameSessionProvider.notifier).playMove(Move.parse('c7c5')!);
+    await showMoves(tester);
+    expect(find.text('A:'), findsNothing);
+  });
+
+  testWidgets('move menu opens by hold, right-click, or a second tap', (
+    tester,
+  ) async {
+    seedVariations();
+    await showMoves(tester);
+    Future<void> dismiss() async {
+      await tester.tapAt(const Offset(2, 2));
+      await tester.pumpAndSettle();
+    }
+
+    final before = c.read(readingAnalysisProvider).cursor;
+    await tester.longPress(find.text('e5'));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete from here'), findsOneWidget);
+    expect(find.text('Delete variation'), findsNothing);
+    expect(find.text('Promote to main line'), findsNothing);
+    // Opening the menu does not navigate.
+    expect(c.read(readingAnalysisProvider).cursor, before);
+    await dismiss();
+
+    await tester.tap(find.text('1...c5'), buttons: kSecondaryButton);
+    await tester.pumpAndSettle();
+    expect(find.text('Delete variation'), findsOneWidget);
+    expect(find.text('Delete from here'), findsNothing);
+    await dismiss();
+
+    await tester.tap(find.text('1.e4'));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete from here'), findsNothing);
+    await tester.tap(find.text('1.e4'));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete from here'), findsOneWidget);
+    await dismiss();
+  });
+
+  testWidgets('Delete variation removes the whole branch after confirming', (
+    tester,
+  ) async {
+    seedVariations();
+    await showMoves(tester);
+    // The second move of variation A.
+    await tester.longPress(find.text('2.Nf3').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete variation'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    expect(find.text('1...c5'), findsNothing);
+    expect(find.text('A:'), findsNothing);
+    expect(find.text('1...e6'), findsOneWidget);
+    expect(find.text('e5'), findsOneWidget);
+  });
+
+  testWidgets('move arrows can be turned off', (tester) async {
+    seedVariations();
+    await showMoves(tester);
+    Set<Shape> shapes() =>
+        tester.widget<Chessboard>(find.byType(Chessboard)).shapes;
+    expect(shapes(), isNotEmpty);
+    c.read(settingsProvider.notifier).setShowMoveArrows(false);
+    await tester.pumpAndSettle();
+    expect(shapes(), isEmpty);
+    expect(prefs.getBool('showMoveArrows'), isFalse);
   });
 }

@@ -22,6 +22,8 @@ class AppSettings {
     this.chessnutDeviceId,
     this.chessnutDeviceName,
     this.chessnutAutoReconnect = true,
+    this.showMoveArrows = true,
+    this.board3d = false,
   });
 
   final PieceSet pieceSet;
@@ -50,6 +52,12 @@ class AppSettings {
   /// Whether to automatically reconnect to the remembered Chessnut board.
   final bool chessnutAutoReconnect;
 
+  /// Whether the side board draws arrows for the saved analysis moves.
+  final bool showMoveArrows;
+
+  /// Whether the user chose the 3D side board (a Pro feature).
+  final bool board3d;
+
   ChessboardColorScheme get boardColors =>
       boardThemes[boardThemeName] ?? ChessboardColorScheme.brown;
 
@@ -66,6 +74,8 @@ class AppSettings {
     String? chessnutDeviceName,
     bool clearChessnutDevice = false,
     bool? chessnutAutoReconnect,
+    bool? showMoveArrows,
+    bool? board3d,
   }) {
     return AppSettings(
       pieceSet: pieceSet ?? this.pieceSet,
@@ -84,6 +94,8 @@ class AppSettings {
           : (chessnutDeviceName ?? this.chessnutDeviceName),
       chessnutAutoReconnect:
           chessnutAutoReconnect ?? this.chessnutAutoReconnect,
+      showMoveArrows: showMoveArrows ?? this.showMoveArrows,
+      board3d: board3d ?? this.board3d,
     );
   }
 }
@@ -116,6 +128,9 @@ class SettingsNotifier extends Notifier<AppSettings> {
   static const _kChessnutDeviceId = 'chessnutDeviceId';
   static const _kChessnutAutoReconnect = 'chessnutAutoReconnect';
 
+  static const _kShowMoveArrows = 'showMoveArrows';
+  static const _kBoard3d = 'board3d';
+
   SharedPreferences get _prefs => ref.read(sharedPrefsProvider);
 
   @override
@@ -142,6 +157,8 @@ class SettingsNotifier extends Notifier<AppSettings> {
       chessnutDeviceId: p.getString(_kChessnutDeviceId),
       chessnutDeviceName: p.getString("chessnutDeviceName"),
       chessnutAutoReconnect: p.getBool(_kChessnutAutoReconnect) ?? true,
+      showMoveArrows: p.getBool(_kShowMoveArrows) ?? true,
+      board3d: p.getBool(_kBoard3d) ?? false,
     );
   }
 
@@ -184,6 +201,16 @@ class SettingsNotifier extends Notifier<AppSettings> {
   void setBoardPlacement(BoardPlacement placement) {
     _prefs.setString(_kBoardPlacement, placement.name);
     state = state.copyWith(boardPlacement: placement);
+  }
+
+  void setShowMoveArrows(bool show) {
+    _prefs.setBool(_kShowMoveArrows, show);
+    state = state.copyWith(showMoveArrows: show);
+  }
+
+  void setBoard3d(bool enabled) {
+    _prefs.setBool(_kBoard3d, enabled);
+    state = state.copyWith(board3d: enabled);
   }
 
   void setChessnutDevice(String? deviceId, {String? name}) {

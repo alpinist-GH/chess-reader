@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 2.2.1+38
+version: 2.2.1+40
 
 environment:
   sdk: ^3.12.2
@@ -69,6 +69,8 @@ dependencies:
   # Cross-platform BLE support for Chessnut Move e-board.
   universal_ble: ^2.3.0
   in_app_purchase: ^3.3.0
+  flutter_scene: 0.24.3
+  vector_math: ^2.2.0
 
 # Use a vendored fork of multistockfish_sf16 that adds a macOS native build,
 # so the FFI Stockfish engine runs on macOS too (required for a sandboxed Mac
@@ -103,6 +105,7 @@ flutter:
   uses-material-design: true
 
   assets:
+    - assets/models/pieces/
     # ONNX models for diagram recognition (board square classifier + arrow
     # segmentation). Text OCR no longer ships ONNX models — every platform uses
     # its OS-native recognizer (see native_text_recognizer.dart).

@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:chessground/chessground.dart';
 import 'package:dartchess/dartchess.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -22,6 +23,7 @@ import '../guess_move/state/guess_move_provider.dart';
 import '../reader/state/book_providers.dart';
 import '../reader/state/reader_nav.dart';
 import '../reader/state/reading_analysis.dart';
+import 'board_3d.dart';
 import 'external_links.dart';
 import 'fen_anchor_dialog.dart';
 import 'reading_analysis_arrows.dart';
@@ -45,6 +47,9 @@ class _BoardPanelState extends ConsumerState<BoardPanel> {
   late final ChessboardController _controller;
   Side _orientation = Side.white;
   bool _movesOpen = false;
+  // The 3D board filling the window.
+  final _largeBoard = OverlayPortalController();
+  bool _expanded = false;
 
   @override
   void initState() {
@@ -110,8 +115,18 @@ class _BoardPanelState extends ConsumerState<BoardPanel> {
     );
   }
 
+  void _setExpanded(bool expanded) {
+    if (expanded == _expanded) return;
+    setState(() => _expanded = expanded);
+    expanded ? _largeBoard.show() : _largeBoard.hide();
+  }
+
   @override
   Widget build(BuildContext context) {
+    // Leaving 3D (including a load failure) closes the large view.
+    ref.listen(board3dProvider, (previous, next) {
+      if (!next) _setExpanded(false);
+    });
     ref.listen(gameSessionProvider, (previous, next) {
       _controller.updatePosition(_gameDataFor(next), resetPremove: true);
     });
@@ -170,13 +185,25 @@ class _BoardPanelState extends ConsumerState<BoardPanel> {
         activeLine.moves[activeLine.index + 1].positionBefore.fen ==
             session.fen;
     final settings = ref.watch(settingsProvider);
+    final threeDimensional = ref.watch(board3dProvider);
+    final shapes = settings.showMoveArrows ? arrows : const <Shape>{};
     final boardSettings = ChessboardSettings(
       pieceAssets: settings.pieceSet.assets,
       colorScheme: settings.boardColors,
       enableCoordinates: true,
     );
 
-    return LayoutBuilder(
+    // Built in one place at a time: the panel or the large view.
+    Widget board3d() => SideBoard3d(
+      game: _gameDataFor(session),
+      orientation: _orientation,
+      shapes: shapes,
+      onMove: (move) => ref.read(gameSessionProvider.notifier).playMove(move),
+      expanded: _expanded,
+      onToggleExpanded: () => _setExpanded(!_expanded),
+    );
+
+    final panelBody = LayoutBuilder(
       builder: (context, panel) {
         // A short panel (the phone default) keeps its height for the board.
         final short = panel.maxHeight < _kShortPanelHeight;
@@ -195,19 +222,28 @@ class _BoardPanelState extends ConsumerState<BoardPanel> {
                     flex: 3,
                     child: Center(
                       child: LayoutBuilder(
-                        builder: (context, constraints) => Chessboard(
-                          controller: _controller,
-                          size: min(
+                        builder: (context, constraints) {
+                          final size = min(
                             constraints.maxWidth,
                             constraints.maxHeight,
-                          ),
-                          settings: boardSettings,
-                          orientation: _orientation,
-                          shapes: arrows,
-                          onMove: (move, {viaDragAndDrop}) => ref
-                              .read(gameSessionProvider.notifier)
-                              .playMove(move),
-                        ),
+                          );
+                          if (threeDimensional) {
+                            return SizedBox.square(
+                              dimension: size,
+                              child: _expanded ? null : board3d(),
+                            );
+                          }
+                          return Chessboard(
+                            controller: _controller,
+                            size: size,
+                            settings: boardSettings,
+                            orientation: _orientation,
+                            shapes: shapes,
+                            onMove: (move, {viaDragAndDrop}) => ref
+                                .read(gameSessionProvider.notifier)
+                                .playMove(move),
+                          );
+                        },
                       ),
                     ),
                   ),
@@ -245,6 +281,7 @@ class _BoardPanelState extends ConsumerState<BoardPanel> {
                     label: Text(showMoves ? 'Hide moves' : 'Moves'),
                     onPressed: () => setState(() => _movesOpen = !showMoves),
                   ),
+                if (board3dSupported) const BoardDimensionSwitch(),
                 const ChessnutConnectIconButton(),
                 IconButton(
                   tooltip: 'Undo move',
@@ -340,7 +377,8 @@ class _BoardPanelState extends ConsumerState<BoardPanel> {
                             context,
                             ref,
                             featureName: 'Guess the Move',
-                            featureDescription: "Test yourself by predicting each move before it's revealed.",
+                            featureDescription:
+                                "Test yourself by predicting each move before it's revealed.",
                           );
                           if (!context.mounted || !proceed) return;
                           ref.read(guessMoveProvider.notifier).start();
@@ -365,6 +403,32 @@ class _BoardPanelState extends ConsumerState<BoardPanel> {
           ],
         );
       },
+    );
+
+    return OverlayPortal(
+      controller: _largeBoard,
+      overlayLocation: OverlayChildLocation.rootOverlay,
+      overlayChildBuilder: (context) => CallbackShortcuts(
+        bindings: {
+          const SingleActivator(LogicalKeyboardKey.escape): () =>
+              _setExpanded(false),
+        },
+        child: Focus(
+          autofocus: true,
+          child: Material(
+            color: const Color(0xff14110e),
+            child: SafeArea(child: board3d()),
+          ),
+        ),
+      ),
+      // The system back button leaves the large view first.
+      child: PopScope(
+        canPop: !_expanded,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _setExpanded(false);
+        },
+        child: panelBody,
+      ),
     );
   }
 }
