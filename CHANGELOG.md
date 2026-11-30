@@ -6,6 +6,8 @@ follows [Keep a Changelog](https://keepachangelog.com/) and
 
 ## [Unreleased]
 
+## [2.2.1] build 42
+
 ### Fixed
 - After loading a diagram or pasted position, choose who moves first with the
   **White to move** / **Black to move** button under the board. Before, the
