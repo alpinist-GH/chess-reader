@@ -321,6 +321,61 @@ void main() {
     expect(analysis.exportPgn(), contains('1. e4'));
   });
 
+  Future<void> pumpBoard(WidgetTester tester) => tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: c,
+      child: const MaterialApp(home: Scaffold(body: BoardPanel())),
+    ),
+  );
+
+  testWidgets('side to move is switched beside the board, without Moves', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 300);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final analysis = c.read(readingAnalysisProvider.notifier);
+    analysis.loadStartingPosition(Chess.initial.fen, diagramKey: '1:0');
+    await pumpBoard(tester);
+    await tester.tap(find.text('White to move'));
+    await tester.pumpAndSettle();
+    expect(c.read(gameSessionProvider).position.turn, Side.black);
+    final board = tester.widget<Chessboard>(find.byType(Chessboard));
+    expect(board.controller.game.sideToMove, Side.black);
+
+    // Hidden once a move depends on the answer, back at the start.
+    c.read(gameSessionProvider.notifier).playMove(Move.parse('c7c5')!);
+    await tester.pumpAndSettle();
+    expect(find.text('Black to move'), findsNothing);
+    analysis.select(c.read(readingAnalysisProvider).root);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Black to move'));
+    await tester.pumpAndSettle();
+    expect(c.read(gameSessionProvider).position.turn, Side.white);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a side that cannot move first is refused', (tester) async {
+    // Black is in check, so White cannot be the one to move.
+    c
+        .read(readingAnalysisProvider.notifier)
+        .loadStartingPosition('4k3/8/8/8/8/8/8/4R1K1 b - - 0 1');
+    await pumpBoard(tester);
+    await tester.tap(find.text('Black to move'));
+    await tester.pump();
+    expect(
+      find.text('White cannot move first in this position.'),
+      findsOneWidget,
+    );
+    expect(c.read(gameSessionProvider).position.turn, Side.black);
+  });
+
+  testWidgets('a new game offers no side choice', (tester) async {
+    c.read(readingAnalysisProvider.notifier).newGame(1);
+    await pumpBoard(tester);
+    expect(find.text('White to move'), findsNothing);
+  });
+
   test('manual new-game main line survives exploring an alternative', () {
     final analysis = c.read(readingAnalysisProvider.notifier);
     final session = c.read(gameSessionProvider.notifier);

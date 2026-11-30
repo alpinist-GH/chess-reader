@@ -6,6 +6,11 @@ follows [Keep a Changelog](https://keepachangelog.com/) and
 
 ## [Unreleased]
 
+### Fixed
+- After loading a diagram or pasted position, choose who moves first with the
+  **White to move** / **Black to move** button under the board. Before, the
+  choice was only inside the **Moves** panel.
+
 ### Changed
 - Diagram recognition now runs on ONNX Runtime 1.28 (`flutter_onnxruntime`
   1.10.0). On iPhone, iPad and Mac it is built with Swift Package Manager, because

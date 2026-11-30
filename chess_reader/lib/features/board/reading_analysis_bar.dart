@@ -187,12 +187,7 @@ class _ReadingAnalysisPanelState extends ConsumerState<ReadingAnalysisPanel> {
       if (parent != null) (children[parent] ??= []).add(id);
     }
     final hasMoves = children.containsKey(root);
-    final location = tree.nodes[root].location;
-    final editableSide =
-        location == 'FEN' ||
-        location == 'Diagram / position' ||
-        location.startsWith('Diagram:');
-    final startingSide = Setup.parseFen(tree.nodes[root].fen).turn;
+    final startingSide = tree.startingSide;
     final theme = Theme.of(context);
 
     Widget move(int id, {required bool first, required int? variationStart}) {
@@ -388,7 +383,7 @@ class _ReadingAnalysisPanelState extends ConsumerState<ReadingAnalysisPanel> {
                 ),
               ],
             ),
-            if (editableSide)
+            if (startingSide != null)
               Row(
                 children: [
                   const Expanded(child: Text('Starting side to move')),
@@ -411,7 +406,7 @@ class _ReadingAnalysisPanelState extends ConsumerState<ReadingAnalysisPanel> {
                   ),
                 ],
               ),
-            if (editableSide && _sideError != null) Text(_sideError!),
+            if (startingSide != null && _sideError != null) Text(_sideError!),
             Expanded(
               child: SingleChildScrollView(
                 child: Column(

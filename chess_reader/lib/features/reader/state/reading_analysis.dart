@@ -46,6 +46,20 @@ class ReadingAnalysisState {
     return id;
   }
 
+  /// The side to move at the start of the current tree when the user may choose
+  /// it, because a diagram or pasted position does not say who moves. Null for
+  /// book lines and new games, or when nothing is selected.
+  Side? get startingSide {
+    if (cursor == null) return null;
+    final start = nodes[root];
+    final location = start.location;
+    final editable =
+        location == 'FEN' ||
+        location == 'Diagram / position' ||
+        location.startsWith('Diagram:');
+    return editable ? Setup.parseFen(start.fen).turn : null;
+  }
+
   List<int> children(int id) => [
     for (var i = 0; i < nodes.length; i++)
       if (nodes[i].parent == id) i,

@@ -176,6 +176,10 @@ class _BoardPanelState extends ConsumerState<BoardPanel> {
         !opponent.ownsBoard &&
         guess.phase == GuessMovePhase.idle;
     final showMoves = canShowMoves && _movesOpen;
+    // Offered on the starting position, before any move depends on the answer.
+    final sideToChoose = canShowMoves && cursor == analysis.root
+        ? analysis.startingSide
+        : null;
     final activeLine = ref.watch(activeLineProvider);
     final guessHasProAccess = ref.watch(proEntitlementProvider);
     final canStartGuess =
@@ -281,6 +285,8 @@ class _BoardPanelState extends ConsumerState<BoardPanel> {
                     label: Text(showMoves ? 'Hide moves' : 'Moves'),
                     onPressed: () => setState(() => _movesOpen = !showMoves),
                   ),
+                if (sideToChoose != null)
+                  _SideToMoveButton(side: sideToChoose),
                 if (board3dSupported) const BoardDimensionSwitch(),
                 const ChessnutConnectIconButton(),
                 IconButton(
@@ -428,6 +434,48 @@ class _BoardPanelState extends ConsumerState<BoardPanel> {
           if (!didPop) _setExpanded(false);
         },
         child: panelBody,
+      ),
+    );
+  }
+}
+
+/// Shows who moves first from a diagram or pasted position; tap to switch.
+class _SideToMoveButton extends ConsumerWidget {
+  const _SideToMoveButton({required this.side});
+  final Side side;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final white = side == Side.white;
+    return Tooltip(
+      message: 'Change side to move',
+      child: TextButton.icon(
+        icon: Container(
+          width: 16,
+          height: 16,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: white ? Colors.white : Colors.black,
+            border: Border.all(color: Theme.of(context).colorScheme.outline),
+          ),
+        ),
+        label: Text(white ? 'White to move' : 'Black to move'),
+        onPressed: () {
+          ref.read(activeLineProvider.notifier).clear();
+          final other = side.opposite;
+          if (!ref
+              .read(readingAnalysisProvider.notifier)
+              .setStartingSide(other)) {
+            ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+              SnackBar(
+                content: Text(
+                  '${other == Side.white ? 'White' : 'Black'} cannot move '
+                  'first in this position.',
+                ),
+              ),
+            );
+          }
+        },
       ),
     );
   }
