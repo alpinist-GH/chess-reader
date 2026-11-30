@@ -40,7 +40,7 @@ dependencies:
   pdfrx: ^2.4.3
   flutter_html: ^3.0.0
   multistockfish: ^0.5.0
-  flutter_onnxruntime: ^1.8.0
+  flutter_onnxruntime: ^1.10.0
   image: ^4.9.1
   path_provider: ^2.1.5
   archive: ^4.0.9
@@ -98,6 +98,10 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
+  config:
+    # ONNX Runtime must come through SPM: its CocoaPods archives are hosted on
+    # download.onnxruntime.ai, which stopped working in November 2026.
+    enable-swift-package-manager: true
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in

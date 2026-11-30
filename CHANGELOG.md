@@ -6,6 +6,11 @@ follows [Keep a Changelog](https://keepachangelog.com/) and
 
 ## [Unreleased]
 
+### Changed
+- Diagram recognition now runs on ONNX Runtime 1.28 (`flutter_onnxruntime`
+  1.10.0). On iPhone, iPad and Mac it is built with Swift Package Manager, because
+  the CocoaPods downloads are no longer available.
+
 ## [2.2.1] build 40
 
 ### Changed

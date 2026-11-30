@@ -93,10 +93,12 @@ The vision model is a ~150k‑parameter CNN classifying each of the 64 squares
 Requires the [Flutter SDK](https://docs.flutter.dev/get-started/install),
 3.47.1 or later.
 
-**iOS and macOS:** since late November 2026, a fresh `pod install` can fail
-because `download.onnxruntime.ai`, which hosts the ONNX Runtime 1.24.2 pods, is
-no longer serving them. A machine without a cached copy needs another verified
-source for `onnxruntime-c` and `onnxruntime-objc`.
+**iOS and macOS:** the project turns on Swift Package Manager (in
+`pubspec.yaml`), which supplies ONNX Runtime 1.28.0 from the `flutter_onnxruntime`
+author's GitHub releases. Plugins without Swift Package Manager support, such as
+Stockfish, are still built with CocoaPods. Don't switch back to CocoaPods for
+ONNX Runtime: `download.onnxruntime.ai`, which hosts its pods, stopped serving
+them in November 2026.
 
 ```bash
 cd chess_reader

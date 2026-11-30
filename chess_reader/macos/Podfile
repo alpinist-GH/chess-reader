@@ -26,65 +26,9 @@ require File.expand_path(File.join('packages', 'flutter_tools', 'bin', 'podhelpe
 
 flutter_macos_podfile_setup
 
-# onnxruntime-objc / onnxruntime-c vendor statically linked binaries, which
-# CocoaPods refuses to place inside a dynamic framework ("transitive
-# dependencies that include statically linked binaries"). We can't make linkage
-# static globally, though: multistockfish_sf16 (the FFI Stockfish engine) is
-# opened at runtime with `DynamicLibrary.open('multistockfish_sf16.framework/
-# ...')`, so it MUST be a dynamic framework or the engine fails to load. So we
-# keep dynamic `use_frameworks!` and force the whole onnxruntime chain to
-# static libraries — onnxruntime-c / onnxruntime-objc (which vendor the static
-# binaries) AND flutter_onnxruntime itself, otherwise the dynamic
-# flutter_onnxruntime framework transitively depends on a static binary and
-# CocoaPods' verify_no_static_framework_transitive_dependencies rejects it.
-# Mirrors ios/Podfile.
-pre_install do |installer|
-  installer.pod_targets.each do |pod|
-    if pod.name.include?('onnxruntime')
-      def pod.build_type
-        Pod::BuildType.static_library
-      end
-    end
-  end
-
-  # Pre-populate CocoaPods download cache for onnxruntime pods before pod
-  # install's download phase. download.onnxruntime.ai is blocked on some
-  # Codemagic Mac M2 builder IPs (curl 35 / TCP RST after ~9 s, 0 bytes).
-  # We pre-extract the zips at the exact cache path CocoaPods would use, so
-  # it skips the download entirely and uses the pre-cached content.
-  require 'digest'
-  require 'fileutils'
-  require 'shellwords'
-  cache_root = File.expand_path('~/Library/Caches/CocoaPods/Pods/Release')
-  installer.pod_targets.each do |pod|
-    spec = pod.root_spec
-    url  = spec.source[:http] || spec.source['http']
-    next unless url&.include?('download.onnxruntime.ai')
-    # CocoaPods cache key: MD5 of {:http=>"<url>"}.inspect (symbol key)
-    chk  = Digest::MD5.hexdigest({ http: url }.inspect)
-    dir  = File.join(cache_root, spec.name, "#{spec.name}-#{spec.version}-#{chk}")
-    next if File.directory?(dir) && Dir.children(dir).any? rescue next
-    FileUtils.mkdir_p(dir)
-    zip  = "/tmp/pod-#{spec.name}-#{spec.version}.zip"
-    ver  = spec.version.to_s
-    # Try GitHub releases first; onnxruntime.ai as fallback (3×).
-    gh   = "https://github.com/microsoft/onnxruntime/releases/download/" \
-           "v#{ver}/pod-archive-#{spec.name}-#{ver}.zip"
-    ok   = false
-    [gh, url, url, url].each_with_index do |src, i|
-      sleep(i * 8) if i > 0
-      ok = system("curl -fsSL --max-time 180 -o #{zip.shellescape} #{src.shellescape}")
-      break if ok
-    end
-    if ok
-      system("unzip -q #{zip.shellescape} -d #{dir.shellescape}")
-      FileUtils.rm_f(zip)
-    else
-      FileUtils.rmdir(dir) rescue nil
-    end
-  end
-end
-
+# Keep the default dynamic `use_frameworks!`: multistockfish_sf16 (the FFI
+# Stockfish engine) is opened at runtime with
+# `DynamicLibrary.open('multistockfish_sf16.framework/...')`.
 target 'Runner' do
   use_frameworks!
   use_modular_headers!

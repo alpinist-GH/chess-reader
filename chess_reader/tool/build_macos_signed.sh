@@ -51,7 +51,7 @@ fi
 
 echo "=== built APP: $APP ==="
 du -sh "$APP"
-echo "=== Contents/Frameworks (expect FlutterMacOS, multistockfish, onnxruntime) ==="
+echo "=== Contents/Frameworks (expect FlutterMacOS, multistockfish, PDFium) ==="
 ls -la "$APP/Contents/Frameworks/" || echo "NO Frameworks dir — app is hollow"
 
 # Stage a clean copy before signing. Finder metadata can invalidate a bundle.

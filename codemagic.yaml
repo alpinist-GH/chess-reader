@@ -68,13 +68,6 @@ workflows:
             --create
           keychain add-certificates
           xcode-project use-profiles
-      - name: Use CocoaPods instead of Swift Package Manager
-        script: |
-          # ONNX Runtime's SPM framework ships with a missing MinimumOSVersion,
-          # which fails App Store validation (ITMS-90208). The multistockfish
-          # plugins don't support SPM either. Disabling SPM makes Flutter
-          # integrate every iOS plugin via CocoaPods, which avoids both issues.
-          flutter config --no-enable-swift-package-manager
       - name: Flutter pub get
         script: |
           cd "$FLUTTER_PROJECT"
@@ -191,9 +184,6 @@ workflows:
           keychain add-certificates \
             --certificate /tmp/devid.p12 \
             --certificate-password "$DEVID_CERTIFICATE_PASSWORD"
-      - name: Use CocoaPods instead of Swift Package Manager
-        script: |
-          flutter config --no-enable-swift-package-manager
       - name: Flutter pub get
         script: |
           cd "$FLUTTER_PROJECT"
@@ -207,7 +197,7 @@ workflows:
           # frameworks embedded (a hollow app => tiny DMG). ---
           echo "=== built APP: $APP ==="
           du -sh "$APP"
-          echo "=== Contents/Frameworks (expect FlutterMacOS, multistockfish, onnxruntime) ==="
+          echo "=== Contents/Frameworks (expect FlutterMacOS, multistockfish, PDFium) ==="
           ls -la "$APP/Contents/Frameworks/" || echo "NO Frameworks dir — app is hollow"
           # Re-sign every nested binary (frameworks, the multistockfish FFI
           # framework, dylibs) and the app with the Developer ID cert + hardened

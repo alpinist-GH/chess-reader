@@ -28,34 +28,9 @@ require File.expand_path(File.join('packages', 'flutter_tools', 'bin', 'podhelpe
 
 flutter_ios_podfile_setup
 
-# onnxruntime-objc / onnxruntime-c vendor statically linked binaries, which
-# CocoaPods refuses to place inside a dynamic framework ("transitive
-# dependencies that include statically linked binaries") and which trips App
-# Store validation (ITMS-90208) when embedded as a standalone framework.
-#
-# We can't make linkage static globally, though: multistockfish_sf16 (the FFI
+# Keep the default dynamic `use_frameworks!`: multistockfish_sf16 (the FFI
 # Stockfish engine) is opened at runtime with
-# `DynamicLibrary.open('multistockfish_sf16.framework/...')`, so it MUST be a
-# dynamic framework or the engine fails with "Failed to load dynamic library".
-#
-# So we keep the default dynamic `use_frameworks!` and force the whole
-# onnxruntime chain to static libraries: onnxruntime-c / onnxruntime-objc
-# (which vendor the static binaries) AND flutter_onnxruntime itself. The
-# latter matters — if flutter_onnxruntime stayed a dynamic framework it would
-# transitively depend on a static binary, which is exactly what CocoaPods'
-# `verify_no_static_framework_transitive_dependencies` rejects. With the whole
-# chain static it links straight into the Runner binary. Everything else —
-# including the multistockfish engines — stays a dynamic framework.
-pre_install do |installer|
-  installer.pod_targets.each do |pod|
-    if pod.name.include?('onnxruntime')
-      def pod.build_type
-        Pod::BuildType.static_library
-      end
-    end
-  end
-end
-
+# `DynamicLibrary.open('multistockfish_sf16.framework/...')`.
 target 'Runner' do
   use_frameworks!
   use_modular_headers!

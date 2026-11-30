@@ -21,13 +21,9 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-# ONNX Runtime's Swift Package Manager framework ships without a
-# MinimumOSVersion in its Info.plist, which fails App Store validation
-# (ITMS-90208: "Invalid Bundle ... does not support the minimum OS Version").
-# Routing every plugin through CocoaPods instead avoids shipping that broken
-# framework at all.
-flutter config --no-enable-swift-package-manager
-
+# Swift Package Manager is enabled in pubspec.yaml: ONNX Runtime's CocoaPods
+# archives are no longer downloadable. Plugins without SPM support (such as
+# multistockfish) are still built through CocoaPods.
 flutter build ipa --release
 
 echo
