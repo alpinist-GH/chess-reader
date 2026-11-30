@@ -131,6 +131,16 @@ class SettingsScreen extends ConsumerWidget {
           ),
           const Divider(),
           const _SectionHeader('Reading'),
+          SwitchListTile(
+            title: const Text('Piece symbols in moves'),
+            subtitle: Text(
+              settings.figurineNotation
+                  ? 'Moves are shown as ♘f3'
+                  : 'Moves are shown as Nf3',
+            ),
+            value: settings.figurineNotation,
+            onChanged: notifier.setFigurineNotation,
+          ),
           ListTile(
             title: const Text('EPUB text size'),
             subtitle: Slider(

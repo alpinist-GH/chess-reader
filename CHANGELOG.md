@@ -6,6 +6,11 @@ follows [Keep a Changelog](https://keepachangelog.com/) and
 
 ## [Unreleased]
 
+### Added
+- **Settings → Reading → Piece symbols in moves** shows moves as ♘f3 instead of
+  Nf3: tappable book moves, the move strip, the **Moves** panel, engine lines and
+  guess-the-move. Off by default; copied PGN keeps letters.
+
 ## [2.2.1] build 42
 
 ### Fixed

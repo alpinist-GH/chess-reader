@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/settings/app_settings.dart';
+import '../../../core/util/figurine_notation.dart';
 import '../state/analysis_provider.dart';
 
 /// Engine evaluation strip: toggle, eval bar, score and principal variation.
@@ -12,6 +14,9 @@ class EnginePanel extends ConsumerWidget {
     final analysis = ref.watch(analysisProvider);
     final theme = Theme.of(context);
 
+    final figurine = ref.watch(
+      settingsProvider.select((s) => s.figurineNotation),
+    );
     final pv = analysis.eval != null && analysis.fen != null
         ? pvToSan(analysis.fen!, analysis.eval!.pvUci).join(' ')
         : '';
@@ -44,7 +49,7 @@ class EnginePanel extends ConsumerWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  pv,
+                  displayNotation(pv, figurine: figurine),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodyMedium,

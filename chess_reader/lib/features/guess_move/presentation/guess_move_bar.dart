@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/settings/app_settings.dart';
+import '../../../core/util/figurine_notation.dart';
 import '../domain/guess_move_models.dart';
 import '../state/guess_move_provider.dart';
 
@@ -11,6 +13,11 @@ class GuessMoveBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final guess = ref.watch(guessMoveProvider);
     if (guess.phase == GuessMovePhase.idle) return const SizedBox.shrink();
+
+    final figurine = ref.watch(
+      settingsProvider.select((s) => s.figurineNotation),
+    );
+    String show(String text) => displayNotation(text, figurine: figurine);
 
     final colorScheme = Theme.of(context).colorScheme;
     final isCorrect = guess.phase == GuessMovePhase.correct;
@@ -45,9 +52,11 @@ class GuessMoveBar extends ConsumerWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  isActive
-                      ? (guess.feedback ?? 'Find the next move')
-                      : (guess.feedback ?? ''),
+                  show(
+                    isActive
+                        ? (guess.feedback ?? 'Find the next move')
+                        : (guess.feedback ?? ''),
+                  ),
                   style: TextStyle(color: onColor, fontWeight: FontWeight.w600),
                 ),
               ),
@@ -71,7 +80,7 @@ class GuessMoveBar extends ConsumerWidget {
             style: TextStyle(color: onColor, fontSize: 12),
           ),
           if (guess.hint != null)
-            Text(guess.hint!, style: TextStyle(color: onColor, fontSize: 12)),
+            Text(show(guess.hint!), style: TextStyle(color: onColor, fontSize: 12)),
           if (guess.canRequestHint)
             Align(
               alignment: Alignment.centerRight,

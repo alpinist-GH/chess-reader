@@ -12,6 +12,7 @@ import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 import '../../../core/persistence/library_store.dart';
 import '../../../core/settings/app_settings.dart';
+import '../../../core/util/figurine_notation.dart';
 import '../../computer_opponent/state/computer_opponent_provider.dart';
 import '../../vision/domain/board_annotations.dart';
 import '../data/epub_book.dart';
@@ -175,13 +176,20 @@ class _ChapterHtmlState extends ConsumerState<ChapterHtml> {
     final highlight = Theme.of(context).colorScheme.primary;
     final textScale = ref.watch(settingsProvider.select((s) => s.textScale));
 
+    final figurine = ref.watch(
+      settingsProvider.select((s) => s.figurineNotation),
+    );
+
     // Re-created each build so the highlight tracks the selected move; the
     // recognizer it points at is cached, so taps keep working across rebuilds.
     final moveExt = TagExtension.inline(
       tagsToExtend: const {'chessmove'},
       builder: (ctx) {
         final idx = int.tryParse(ctx.attributes['idx'] ?? '') ?? -1;
-        final text = ctx.element?.text ?? '';
+        final text = displayNotation(
+          ctx.element?.text ?? '',
+          figurine: figurine,
+        );
         if (idx < 0) return TextSpan(text: text);
         final selected = idx == selectedIdx;
         return TextSpan(

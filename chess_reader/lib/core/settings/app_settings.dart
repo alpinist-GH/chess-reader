@@ -24,6 +24,7 @@ class AppSettings {
     this.chessnutAutoReconnect = true,
     this.showMoveArrows = true,
     this.board3d = false,
+    this.figurineNotation = false,
   });
 
   final PieceSet pieceSet;
@@ -58,6 +59,9 @@ class AppSettings {
   /// Whether the user chose the 3D side board (a Pro feature).
   final bool board3d;
 
+  /// Whether moves are shown with piece symbols (♘f3) instead of letters (Nf3).
+  final bool figurineNotation;
+
   ChessboardColorScheme get boardColors =>
       boardThemes[boardThemeName] ?? ChessboardColorScheme.brown;
 
@@ -76,6 +80,7 @@ class AppSettings {
     bool? chessnutAutoReconnect,
     bool? showMoveArrows,
     bool? board3d,
+    bool? figurineNotation,
   }) {
     return AppSettings(
       pieceSet: pieceSet ?? this.pieceSet,
@@ -96,6 +101,7 @@ class AppSettings {
           chessnutAutoReconnect ?? this.chessnutAutoReconnect,
       showMoveArrows: showMoveArrows ?? this.showMoveArrows,
       board3d: board3d ?? this.board3d,
+      figurineNotation: figurineNotation ?? this.figurineNotation,
     );
   }
 }
@@ -130,6 +136,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
 
   static const _kShowMoveArrows = 'showMoveArrows';
   static const _kBoard3d = 'board3d';
+  static const _kFigurineNotation = 'figurineNotation';
 
   SharedPreferences get _prefs => ref.read(sharedPrefsProvider);
 
@@ -159,6 +166,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
       chessnutAutoReconnect: p.getBool(_kChessnutAutoReconnect) ?? true,
       showMoveArrows: p.getBool(_kShowMoveArrows) ?? true,
       board3d: p.getBool(_kBoard3d) ?? false,
+      figurineNotation: p.getBool(_kFigurineNotation) ?? false,
     );
   }
 
@@ -211,6 +219,11 @@ class SettingsNotifier extends Notifier<AppSettings> {
   void setBoard3d(bool enabled) {
     _prefs.setBool(_kBoard3d, enabled);
     state = state.copyWith(board3d: enabled);
+  }
+
+  void setFigurineNotation(bool enabled) {
+    _prefs.setBool(_kFigurineNotation, enabled);
+    state = state.copyWith(figurineNotation: enabled);
   }
 
   void setChessnutDevice(String? deviceId, {String? name}) {

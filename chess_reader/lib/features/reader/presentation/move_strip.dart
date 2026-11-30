@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/settings/app_settings.dart';
+import '../../../core/util/figurine_notation.dart';
 import '../../guess_move/domain/guess_move_models.dart';
 import '../state/book_providers.dart';
 import '../../guess_move/state/guess_move_provider.dart';
 
 /// Horizontal strip showing the moves detected on the active page, with
-/// previous/next stepping. SAN is shown in plain letters here; inline piece
-/// images replace the letters in a later phase.
+/// previous/next stepping.
 class MoveStrip extends ConsumerWidget {
   const MoveStrip({super.key});
 
@@ -18,6 +19,9 @@ class MoveStrip extends ConsumerWidget {
       return const SizedBox.shrink();
     }
     final notifier = ref.read(activeLineProvider.notifier);
+    final figurine = ref.watch(
+      settingsProvider.select((s) => s.figurineNotation),
+    );
     final guessing = ref.watch(guessMoveProvider).phase != GuessMovePhase.idle;
 
     return Row(
@@ -42,7 +46,7 @@ class MoveStrip extends ConsumerWidget {
                           : '${token.moveNumber}.${token.san}')
                     : token.san;
                 return ChoiceChip(
-                  label: Text(label),
+                  label: Text(displayNotation(label, figurine: figurine)),
                   selected: i == active.index,
                   visualDensity: VisualDensity.compact,
                   onSelected: guessing

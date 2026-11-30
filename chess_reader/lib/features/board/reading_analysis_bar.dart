@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/settings/app_settings.dart';
+import '../../core/util/figurine_notation.dart';
 import '../reader/state/book_providers.dart';
 import '../reader/state/reading_analysis.dart';
 
@@ -147,7 +149,10 @@ class _ReadingAnalysisPanelState extends ConsumerState<ReadingAnalysisPanel> {
     }
     final variation = action == _MoveAction.deleteVariation;
     final target = variation ? variationStart! : id;
-    final label = tree.nodes[target].label;
+    final label = displayNotation(
+      tree.nodes[target].label,
+      figurine: ref.read(settingsProvider).figurineNotation,
+    );
     if (tree.children(target).isNotEmpty &&
         !await _confirm(
           variation ? 'Delete variation?' : 'Delete from here?',
@@ -189,6 +194,9 @@ class _ReadingAnalysisPanelState extends ConsumerState<ReadingAnalysisPanel> {
     final hasMoves = children.containsKey(root);
     final startingSide = tree.startingSide;
     final theme = Theme.of(context);
+    final figurine = ref.watch(
+      settingsProvider.select((s) => s.figurineNotation),
+    );
 
     Widget move(int id, {required bool first, required int? variationStart}) {
       final node = tree.nodes[id];
@@ -217,7 +225,7 @@ class _ReadingAnalysisPanelState extends ConsumerState<ReadingAnalysisPanel> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 7),
                 child: Text(
-                  label,
+                  displayNotation(label, figurine: figurine),
                   style: theme.textTheme.bodyLarge?.copyWith(
                     fontWeight: variationStart == null ? FontWeight.bold : null,
                     color: selected

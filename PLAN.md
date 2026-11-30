@@ -76,7 +76,7 @@ CI: GitHub Actions matrix building windows/macos/apk/ios(--no-codesign) + `flutt
 - `san_tokenizer` v1 (regex) + naive resolution (single game from move 1).
 - `pdf_page_view`: positioned tap targets over detected move tokens (union of char rects, zoom-scaled), subtle highlight.
 - Tap move → `game_session` replays sequence → board animates; move list + prev/next stepping.
-- **Piece rendering rule (applies everywhere):** the board uses chessground's bundled lichess piece sets; figurines appearing in app UI text (move list, engine PV lines, diagram-anchor chips) are rendered as inline piece images from the same piece set via `WidgetSpan` — Unicode chess characters are never displayed, only used internally for parsing. (Book pages themselves render as the original PDF raster/EPUB text, untouched.)
+- **Piece rendering rule (applies everywhere):** the board uses chessground's bundled lichess piece sets; moves in app UI text and tappable book moves use SAN letters, or the outline Unicode chess symbols when the user turns on figurine notation (text, not inline images, so book moves stay tappable and do not wrap between piece and square). (Book pages themselves render as the original PDF raster/EPUB text, untouched.)
 - **Deliverable:** open a real chess PDF, click "12.Nf5", board shows the position.
 
 ### Phase 2 — Stockfish on all platforms (~1.5 weeks)
