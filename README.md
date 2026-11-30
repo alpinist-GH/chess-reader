@@ -19,7 +19,7 @@ unsigned, so Windows SmartScreen may warn — choose **More info → Run anyway*
 The Stockfish engine and the diagram‑recognition model are bundled; everything
 runs offline.
 
-**macOS:** [Download ChessBook Reader 2.2.1](https://github.com/alpinist-GH/chess-reader/releases/download/chessbook-v2.2.1/chessbook-reader-2.2.1-macos.dmg).
+**macOS:** [Download ChessBook Reader 2.2.1 (build 42)](https://github.com/alpinist-GH/chess-reader/releases/download/chessbook-v2.2.1-build42/chessbook-reader-2.2.1-macos.dmg).
 The DMG is Developer ID-signed and notarized. It supports Apple silicon and
 Intel Macs running macOS 14 or later with a Metal-capable GPU.
 
