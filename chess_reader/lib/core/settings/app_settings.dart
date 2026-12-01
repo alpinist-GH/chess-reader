@@ -23,6 +23,7 @@ class AppSettings {
     this.chessnutDeviceName,
     this.chessnutAutoReconnect = true,
     this.showMoveArrows = true,
+    this.showEngineArrows = true,
     this.board3d = false,
     this.figurineNotation = false,
   });
@@ -56,6 +57,9 @@ class AppSettings {
   /// Whether the side board draws arrows for the saved analysis moves.
   final bool showMoveArrows;
 
+  /// Whether the engine's three best replies are drawn as arrows.
+  final bool showEngineArrows;
+
   /// Whether the user chose the 3D side board (a Pro feature).
   final bool board3d;
 
@@ -79,6 +83,7 @@ class AppSettings {
     bool clearChessnutDevice = false,
     bool? chessnutAutoReconnect,
     bool? showMoveArrows,
+    bool? showEngineArrows,
     bool? board3d,
     bool? figurineNotation,
   }) {
@@ -100,6 +105,7 @@ class AppSettings {
       chessnutAutoReconnect:
           chessnutAutoReconnect ?? this.chessnutAutoReconnect,
       showMoveArrows: showMoveArrows ?? this.showMoveArrows,
+      showEngineArrows: showEngineArrows ?? this.showEngineArrows,
       board3d: board3d ?? this.board3d,
       figurineNotation: figurineNotation ?? this.figurineNotation,
     );
@@ -135,6 +141,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
   static const _kChessnutAutoReconnect = 'chessnutAutoReconnect';
 
   static const _kShowMoveArrows = 'showMoveArrows';
+  static const _kShowEngineArrows = 'showEngineArrows';
   static const _kBoard3d = 'board3d';
   static const _kFigurineNotation = 'figurineNotation';
 
@@ -165,6 +172,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
       chessnutDeviceName: p.getString("chessnutDeviceName"),
       chessnutAutoReconnect: p.getBool(_kChessnutAutoReconnect) ?? true,
       showMoveArrows: p.getBool(_kShowMoveArrows) ?? true,
+      showEngineArrows: p.getBool(_kShowEngineArrows) ?? true,
       board3d: p.getBool(_kBoard3d) ?? false,
       figurineNotation: p.getBool(_kFigurineNotation) ?? false,
     );
@@ -214,6 +222,11 @@ class SettingsNotifier extends Notifier<AppSettings> {
   void setShowMoveArrows(bool show) {
     _prefs.setBool(_kShowMoveArrows, show);
     state = state.copyWith(showMoveArrows: show);
+  }
+
+  void setShowEngineArrows(bool show) {
+    _prefs.setBool(_kShowEngineArrows, show);
+    state = state.copyWith(showEngineArrows: show);
   }
 
   void setBoard3d(bool enabled) {

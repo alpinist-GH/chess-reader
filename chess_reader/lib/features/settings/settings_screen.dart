@@ -107,6 +107,12 @@ class SettingsScreen extends ConsumerWidget {
           ),
           const Divider(),
           const _SectionHeader('Engine (Stockfish)'),
+          SwitchListTile(
+            title: const Text('Show engine arrows'),
+            subtitle: const Text('Best reply in blue, then green and yellow'),
+            value: settings.showEngineArrows,
+            onChanged: notifier.setShowEngineArrows,
+          ),
           ListTile(
             title: const Text('Threads'),
             subtitle: Slider(

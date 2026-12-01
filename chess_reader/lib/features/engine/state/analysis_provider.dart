@@ -23,6 +23,7 @@ class AnalysisState {
     this.error,
     this.eval,
     this.fen,
+    this.lines = const {},
   });
 
   final bool enabled;
@@ -37,12 +38,16 @@ class AnalysisState {
   /// FEN the eval belongs to (guards against stale lines).
   final String? fen;
 
+  /// Latest info per rank (1 = best) for [fen], when several lines are on.
+  final Map<int, UciInfo> lines;
+
   AnalysisState copyWith({
     bool? enabled,
     bool? running,
     String? error,
     UciInfo? eval,
     String? fen,
+    Map<int, UciInfo>? lines,
   }) {
     return AnalysisState(
       enabled: enabled ?? this.enabled,
@@ -50,6 +55,7 @@ class AnalysisState {
       error: error,
       eval: eval ?? this.eval,
       fen: fen ?? this.fen,
+      lines: lines ?? this.lines,
     );
   }
 
@@ -98,6 +104,18 @@ class AnalysisNotifier extends Notifier<AnalysisState> {
 
   @override
   AnalysisState build() {
+    ref.listen(settingsProvider.select((s) => s.showEngineArrows), (_, __) {
+      // The number of lines changes: search again so it takes effect.
+      final fen = _searchingFen ?? state.fen;
+      if (!state.enabled || _engine == null || fen == null) return;
+      _debounce?.cancel();
+      if (_searchingFen != null) {
+        _pendingFen = fen;
+        _engine!.send('stop');
+      } else {
+        _startSearch(fen);
+      }
+    });
     ref.listen(gameSessionProvider, (previous, next) {
       // Display-only boards (unvalidated diagram placements) aren't analyzed.
       if (!next.legal) return;
@@ -205,8 +223,12 @@ class AnalysisNotifier extends Notifier<AnalysisState> {
   void _startSearch(String fen) {
     final engine = _engine!;
     _searchingFen = fen;
-    state = state.copyWith(eval: null, fen: fen);
-    final depth = ref.read(settingsProvider).engineDepth;
+    state = AnalysisState(enabled: true, running: state.running, fen: fen);
+    final settings = ref.read(settingsProvider);
+    final depth = settings.engineDepth;
+    engine.send(
+      'setoption name MultiPV value ${settings.showEngineArrows ? 3 : 1}',
+    );
     engine.send('position fen $fen');
     engine.send('go depth $depth');
   }
@@ -223,7 +245,11 @@ class AnalysisNotifier extends Notifier<AnalysisState> {
     if (fen == null || !state.enabled) return;
     final info = parseInfoLine(line);
     if (info != null && info.hasScore) {
-      state = state.copyWith(eval: info, fen: fen);
+      state = state.copyWith(
+        eval: info.multipv == 1 ? info : state.eval,
+        fen: fen,
+        lines: {...state.lines, info.multipv: info},
+      );
     }
   }
 }

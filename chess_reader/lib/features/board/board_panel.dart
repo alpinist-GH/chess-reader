@@ -8,6 +8,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/settings/app_settings.dart';
+import '../engine/state/analysis_provider.dart';
+import 'engine_arrows.dart';
 import '../../core/entitlements/pro_entitlement.dart';
 import '../../core/entitlements/pro_purchase_dialog.dart';
 import '../../core/state/game_session.dart';
@@ -190,7 +192,20 @@ class _BoardPanelState extends ConsumerState<BoardPanel> {
             session.fen;
     final settings = ref.watch(settingsProvider);
     final threeDimensional = ref.watch(board3dProvider);
-    final shapes = settings.showMoveArrows ? arrows : const <Shape>{};
+    final engineShapes =
+        settings.showEngineArrows &&
+            session.legal &&
+            !opponent.ownsBoard &&
+            guess.phase == GuessMovePhase.idle
+        ? engineArrows(ref.watch(analysisProvider), session.fen)
+        : const <Shape>{};
+    // Engine suggestions take over from the analysis arrows, which use the
+    // same colours.
+    final shapes = engineShapes.isNotEmpty
+        ? engineShapes
+        : settings.showMoveArrows
+        ? arrows
+        : const <Shape>{};
     final boardSettings = ChessboardSettings(
       pieceAssets: settings.pieceSet.assets,
       colorScheme: settings.boardColors,

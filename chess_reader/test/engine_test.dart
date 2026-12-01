@@ -8,6 +8,8 @@ import 'package:chess_reader/features/engine/data/engine_locator.dart';
 import 'package:chess_reader/features/engine/data/process_engine.dart';
 import 'package:chess_reader/features/engine/domain/uci_parser.dart';
 import 'package:chess_reader/features/engine/state/analysis_provider.dart';
+import 'package:chess_reader/features/board/engine_arrows.dart';
+import 'package:chessground/chessground.dart';
 
 void main() {
   group('parseInfoLine', () {
@@ -30,6 +32,44 @@ void main() {
       expect(parseInfoLine('info string NNUE evaluation using nn-1.nnue'),
           isNull);
       expect(parseInfoLine('bestmove e2e4'), isNull);
+    });
+
+    test('reads the multipv rank, defaulting to 1', () {
+      expect(parseInfoLine('info depth 9 multipv 3 score cp 5 pv d2d4')!.multipv,
+          3);
+      expect(parseInfoLine('info depth 9 score cp 5 pv d2d4')!.multipv, 1);
+    });
+  });
+
+  group('engineArrows', () {
+    const start = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+    UciInfo line(int rank, String uci) =>
+        UciInfo(depth: 10, scoreCp: 10, pvUci: [uci], multipv: rank);
+
+    test('colours the best three replies blue, green, yellow', () {
+      final arrows = engineArrows(
+        AnalysisState(
+          enabled: true,
+          fen: start,
+          lines: {1: line(1, 'e2e4'), 2: line(2, 'd2d4'), 3: line(3, 'g1f3')},
+        ),
+        start,
+      ).whereType<Arrow>().toList();
+      expect(arrows.map((a) => a.color), engineArrowColors);
+      expect(arrows.map((a) => a.dest), [Square.e4, Square.d4, Square.f3]);
+    });
+
+    test('draws nothing for a stale or disabled engine', () {
+      final lines = {1: line(1, 'e2e4')};
+      expect(
+        engineArrows(AnalysisState(enabled: true, fen: 'other', lines: lines),
+            start),
+        isEmpty,
+      );
+      expect(
+        engineArrows(AnalysisState(fen: start, lines: lines), start),
+        isEmpty,
+      );
     });
   });
 

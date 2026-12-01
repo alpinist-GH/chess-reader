@@ -7,6 +7,7 @@ class UciInfo {
     this.nodes,
     this.nps,
     this.pvUci = const [],
+    this.multipv = 1,
   });
 
   final int? depth;
@@ -21,6 +22,9 @@ class UciInfo {
 
   /// Principal variation as UCI moves (e.g. `e2e4`).
   final List<String> pvUci;
+
+  /// Rank of this line when the engine reports several (1 = best).
+  final int multipv;
 
   bool get hasScore => scoreCp != null || scoreMate != null;
 }
@@ -37,6 +41,7 @@ UciInfo? parseInfoLine(String line) {
   int? nodes;
   int? nps;
   List<String> pv = const [];
+  var multipv = 1;
 
   for (var i = 1; i < parts.length; i++) {
     switch (parts[i]) {
@@ -47,6 +52,8 @@ UciInfo? parseInfoLine(String line) {
         final value = int.tryParse(parts[++i]);
         if (kind == 'cp') scoreCp = value;
         if (kind == 'mate') scoreMate = value;
+      case 'multipv':
+        multipv = int.tryParse(parts[++i]) ?? 1;
       case 'nodes':
         nodes = int.tryParse(parts[++i]);
       case 'nps':
@@ -66,6 +73,7 @@ UciInfo? parseInfoLine(String line) {
     nodes: nodes,
     nps: nps,
     pvUci: pv,
+    multipv: multipv,
   );
 }
 
