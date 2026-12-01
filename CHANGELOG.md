@@ -6,6 +6,8 @@ follows [Keep a Changelog](https://keepachangelog.com/) and
 
 ## [Unreleased]
 
+## [2.2.2] build 43
+
 ### Added
 - **Settings → Reading → Piece symbols in moves** shows moves as ♘f3 instead of
   Nf3: tappable book moves, the move strip, the **Moves** panel, engine lines and
