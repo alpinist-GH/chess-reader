@@ -10,6 +10,9 @@ follows [Keep a Changelog](https://keepachangelog.com/) and
 - **Settings → Reading → Piece symbols in moves** shows moves as ♘f3 instead of
   Nf3: tappable book moves, the move strip, the **Moves** panel, engine lines and
   guess-the-move. Off by default; copied PGN keeps letters.
+- **Engine arrows**: with the engine on, the board draws its three best replies
+  as arrows (blue, green, yellow). Shown instead of the analysis arrows while
+  active; switch off in **Settings → Engine → Show engine arrows**.
 
 ## [2.2.1] build 42
 
