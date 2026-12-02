@@ -62,7 +62,8 @@ high-resolution PDFs. Diagram recognition runs fully on-device.
   detected on open, shown with its detected FEN, and **tap to load it onto the
   board**. Results are cached to disk so reopening is instant.
 - **Embedded Stockfish** — analyse any position fully offline (bundled engine on
-  desktop, FFI on mobile).
+  desktop, FFI on mobile). The engine's three best replies are drawn on the board
+  as blue, green and yellow arrows (switch off in Settings).
 - **Cover‑art library** — a home shelf of recent and already‑converted books
   shown as a grid of their real cover pages (extracted from the PDF/EPUB), plus
   export of a converted book to standalone HTML.
