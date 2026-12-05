@@ -26,6 +26,8 @@ AppVersion={#MyAppVersion}
 AppVerName={#MyAppName} {#MyAppVersion}
 AppPublisher=alpinist
 DefaultDirName={autopf}\{#MyAppName}
+; Per-user install so no administrator rights are needed.
+PrivilegesRequired=lowest
 DisableProgramGroupPage=yes
 UninstallDisplayName={#MyAppName}
 UninstallDisplayIcon={app}\{#MyAppExe}
