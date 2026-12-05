@@ -10,8 +10,8 @@ The Flutter app lives in [`chess_reader/`](chess_reader/).
 
 ## Download
 
-**Windows:** download the 2.1.0 installer.
-[**chessbook-reader-setup-2.1.0.exe**](https://github.com/alpinist-GH/chess-reader/releases/download/chessbook-v2.1.0/chessbook-reader-setup-2.1.0.exe)
+**Windows:** download the 2.2.2 installer.
+[**chessbook-reader-setup-2.2.2.exe**](https://github.com/alpinist-GH/chess-reader/releases/download/chessbook-v2.2.2-build43/chessbook-reader-setup-2.2.2.exe)
 ([all releases](https://github.com/alpinist-GH/chess-reader/releases)).
 
 It's a per‑user install (no administrator rights needed). The installer is
