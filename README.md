@@ -117,12 +117,16 @@ pwsh chess_reader/tool/fetch_stockfish.ps1
 
 ### Windows installer
 
+Build on Windows (Flutter, Visual Studio with Desktop C++, and Inno Setup 6):
+
 ```powershell
 cd chess_reader
-flutter build windows --release
-& "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" windows\installer\chess_reader.iss
+powershell -ExecutionPolicy Bypass -File tool\build_windows.ps1
 # → chess_reader/dist/chessbook-reader-setup-<version>.exe (per‑user, no admin needed)
 ```
+
+The script reads the version from `pubspec.yaml`, fetches Stockfish if it is
+missing, builds the release app and packages it with `tool/installer.iss`.
 
 ### macOS .dmg
 
